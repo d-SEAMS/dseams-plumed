@@ -61,6 +61,8 @@ revert   = { changelog_title = "Reverts" }
 
 [changelog]
 path = "CHANGELOG.md"
+owner = "d-SEAMS"
+repository = "dseams-plumed"
 authors = [{ username = "HaoZeke", signature = "Rohit Goswami" }]
 
 [git_hooks]
