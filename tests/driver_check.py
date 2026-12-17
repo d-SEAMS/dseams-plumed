@@ -78,8 +78,11 @@ def main(argv):
         nmax = int(argv[argv.index("--frames") + 1])
     if dump is None:
         for cand in [data / "mW_cubic.lammpstrj",
+                     data / "cubic-real-7.fixture.lammpstrj",
                      pathlib.Path("subprojects/seams-core/input/traj/mW_cubic.lammpstrj"),
-                     pathlib.Path("../subprojects/seams-core/input/traj/mW_cubic.lammpstrj")]:
+                     pathlib.Path("../subprojects/seams-core/input/traj/mW_cubic.lammpstrj"),
+                     pathlib.Path("subprojects/seams-core/input/traj/cubic-real-7.fixture.lammpstrj"),
+                     pathlib.Path("../subprojects/seams-core/input/traj/cubic-real-7.fixture.lammpstrj")]:
             if cand.is_file():
                 dump = cand
                 break
