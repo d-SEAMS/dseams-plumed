@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 env:
-  SEAMS_CORE_TAG: v2.14.0
+  NEST_SEAMS_CORE_TAG: v2.14.0
   EIGEN_SHA256: b4c198460eba6f28d34894e3a5710998818515104d6e74e5cc331ce31e46e626
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
           toolchain: gcc
       - name: Fetch pinned source inputs
         run: |
-          git clone --depth 1 --branch "$SEAMS_CORE_TAG" \
+          git clone --depth 1 --branch "$NEST_SEAMS_CORE_TAG" \
             https://github.com/d-SEAMS/seams-core.git .sources/seams-core
           curl -fsSL https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.bz2 \
             -o .sources/eigen.tar.bz2

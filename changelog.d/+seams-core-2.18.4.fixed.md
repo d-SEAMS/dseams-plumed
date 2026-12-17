@@ -1,0 +1,1 @@
+Pinned `subprojects/seams-core.wrap` to `v2.18.4`, separated `NEST_SEAMS_CORE_TAG` (`v2.14.0`) from the engine wrap pin in CI and Release workflows, and refreshed the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml`.
