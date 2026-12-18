@@ -10,6 +10,18 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.5.2] - 2026-12-17
+
+
+### Changed
+
+- Pin `subprojects/seams-core.wrap` and CI `SEAMS_CORE_TAG` to `v2.18.5` and refresh the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml` for `v0.5.2`.
+
+### Fixed
+
+- Fell back to `seams-core`'s `cubic-real-7.fixture.lammpstrj` fixture in `tests/driver_check.py` when no local override is supplied.
+
+
 ## [0.5.1] - 2026-12-17
 
 

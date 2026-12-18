@@ -1,7 +1,7 @@
 [tool.towncrier]
 name = "dseams-plumed"
 # [[[cog import re; cog.outl('version = "%s"' % re.search(r"version:\s*'([^']+)'", open("meson.build").read()).group(1))]]]
-version = "0.5.1"
+version = "0.5.2"
 # [[[end]]]
 directory = "changelog.d"
 filename = "CHANGELOG.md"
