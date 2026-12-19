@@ -37404,6 +37404,7 @@ void ylmBatch(int orderL, const double *dx, const double *dy, const double *dz,
 
 #include <algorithm>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -37604,11 +37605,14 @@ DseamsCages::DseamsCages(const ActionOptions &ao) : PLUMED_COLVAR_INIT(ao) {
       if (comma == std::string::npos) {
         comma = libraryPath.size();
       }
-      const std::string path = libraryPath.substr(start, comma - start);
+      std::string path = libraryPath.substr(start, comma - start);
       start = comma + 1;
-      if (path.empty()) {
+      const std::size_t first = path.find_first_not_of(" \t\r");
+      if (first == std::string::npos) {
         continue;
       }
+      const std::size_t last = path.find_last_not_of(" \t\r");
+      path = path.substr(first, last - first + 1);
       std::ifstream in(path);
       if (!in) {
         error("cannot read LIBRARY " + path);
@@ -37635,6 +37639,34 @@ DseamsCages::DseamsCages(const ActionOptions &ao) : PLUMED_COLVAR_INIT(ao) {
         error("LIBRARY files differ in coloring");
       }
     }
+  }
+  bool nopbc = false;
+  parseFlag("NOPBC", nopbc);
+  if (nopbc) {
+    error("NOPBC is not supported: cage, ion, and guest distances use the periodic box");
+  }
+  if (!(lengthScale_ > 0.0)) {
+    error("LENGTH_SCALE must be positive");
+  }
+  if (!(cutoff_ > 0.0) || !(candidate_ > 0.0) || !(ionCutoff_ > 0.0) ||
+      !(guestRadius_ > 0.0)) {
+    error("CUTOFF, CANDIDATE, ION_CUTOFF, and GUEST_RADIUS must be positive");
+  }
+  if (k_ < 1) {
+    error("K must be at least 1");
+  }
+  if (hops_ < 0) {
+    error("HOPS must be non-negative");
+  }
+  std::set<AtomNumber> used(atoms.begin(), atoms.end());
+  if (used.size() != atoms.size()) {
+    error("ATOMS contains a repeated atom");
+  }
+  for (const auto &at : ions) {
+    if (!used.insert(at).second) error("IONS overlaps ATOMS");
+  }
+  for (const auto &at : guests) {
+    if (!used.insert(at).second) error("GUESTS overlaps ATOMS or IONS");
   }
   checkRead();
   nOxygen_ = static_cast<int>(atoms.size());
@@ -37756,6 +37788,12 @@ void DseamsCages::calculate() {
   const double xy = box(1, 0) * lengthScale_;
   const double xz = box(2, 0) * lengthScale_;
   const double yz = box(2, 1) * lengthScale_;
+  if (box(0, 1) != 0.0 || box(0, 2) != 0.0 || box(1, 2) != 0.0) {
+    error("DSEAMS_CAGES needs a reduced cell (a along x, b in the xy plane)");
+  }
+  if (!(lx > 0.0) || !(ly > 0.0) || !(lz > 0.0)) {
+    error("the periodic box has a non-positive edge");
+  }
   const bool tilted = xy != 0.0 || xz != 0.0 || yz != 0.0;
   cloud.box = tilted ? std::vector<double>{lx, ly, lz, xy, xz, yz}
                      : std::vector<double>{lx, ly, lz};
@@ -37839,7 +37877,7 @@ void DseamsCages::calculate() {
     int labelled = 0;
     for (int i = 0; i < nop; i++) {
       const Vector d = pbcDistance(getPosition(i), ionPos);
-      if (d.modulo2() < shell2) {
+      if (d.modulo2() <= shell2) {
         ++inShell;
         labelled += ice[static_cast<std::size_t>(i)] ? 1 : 0;
       }
@@ -37894,6 +37932,9 @@ void DseamsCages::calculate() {
       std::vector<Vector> centres;
       centres.reserve(found.size());
       for (const auto &c : found) {
+        if (c.vertices.empty()) {
+          error("SIGNATURE cage has no vertices");
+        }
         const Vector first = getPosition(c.vertices.front());
         Vector acc(0.0, 0.0, 0.0);
         for (const int v : c.vertices) {

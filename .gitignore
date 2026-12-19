@@ -2,7 +2,6 @@ build/
 build-*/
 dist/
 .pixi/
-pixi.lock
 subprojects/seams-core/
 subprojects/packagecache/
 subprojects/.wraplock

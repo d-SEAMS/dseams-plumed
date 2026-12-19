@@ -10,6 +10,15 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.5.4] - 2026-12-19
+
+
+### Fixed
+
+- Harden `DseamsCages` input, atom-overlap, reduced-cell, and positive-box validation in both `src/DseamsCages.cpp` and the generated `nest/dseams_plumed.cpp`, and refresh the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml`.
+- Track `pixi.lock` in git so `locked: true` CI and release workflows stay reproducible, and update the pinned `micromamba` 2.10.0-0 SHA-256 in `.github/actions/test-env/action.yml`.
+
+
 ## [0.5.3] - 2026-12-19
 
 

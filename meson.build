@@ -1,5 +1,5 @@
 project('dseams-plumed', 'cpp',
-  version: '0.5.3',
+  version: '0.5.4',
   license: 'MIT',
   default_options: ['cpp_std=c++20', 'buildtype=release', 'warning_level=2'])
 
