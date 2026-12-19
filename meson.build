@@ -1,10 +1,10 @@
 project('dseams-plumed', 'cpp',
-  version: '0.5.4',
+  version: '0.5.5',
   license: 'MIT',
   default_options: ['cpp_std=c++20', 'buildtype=release', 'warning_level=2'])
 
 # The engine: an installed seams-core (pkg-config seams-core) at 2.14.0 or
-# newer, or the wrap. The wrap revision is SEAMS_CORE_TAG (default v2.18.7,
+# newer, or the wrap. The wrap revision is SEAMS_CORE_TAG (default v2.18.8,
 # tests/check_engine_pin.py). NEST_SEAMS_CORE_TAG v2.14.0 is a separate pin:
 # nest/dseams_plumed.cpp is regenerated from that tag.
 yds_dep = dependency('seams-core', version: '>=2.14.0', required: false)

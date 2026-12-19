@@ -10,6 +10,13 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.5.5] - 2026-12-19
+
+### Changed
+
+- Pin `subprojects/seams-core.wrap`, `tests/check_engine_pin.py`, and CI `SEAMS_CORE_TAG` to `v2.18.8` (`rgsafemath` v0.8.0, `linkcell` v0.8.7) and refresh the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml` for `v0.5.5`.
+
+
 ## [0.5.4] - 2026-12-19
 
 
