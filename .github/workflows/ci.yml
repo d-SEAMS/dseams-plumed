@@ -28,7 +28,7 @@ jobs:
         with:
           environments: default version
           cache-key: pixi-default-
-          locked: false
+          locked: true
       - name: Version copies agree with meson.build
         run: pixi run -e version python -m cogapp -I ci/version --check @ci/version/files.txt
       - name: Pull request has a changelog fragment

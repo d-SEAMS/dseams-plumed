@@ -6,7 +6,8 @@ lattice in which two lattice sites hold ions, and check the counts.
 
 The two ions sit at former water sites, so every molecule of their first
 shell is a lattice molecule and carries a cage label: nionice must be 2,
-nionfront and nionliq 0, and nice must be the number of remaining oxygens.
+nionfront and nionliq 0. nice should stay near the oxygen count; removing
+sites can drop a few cage labels, and the assert allows a 5 percent loss.
 """
 from __future__ import annotations
 

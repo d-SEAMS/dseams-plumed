@@ -21,7 +21,7 @@ jobs:
         with:
           environments: version
           cache-key: pixi-version-
-          locked: false
+          locked: true
       - name: Regenerated version copies match the commit
         run: |
           pixi run -e version python -m cogapp -I ci/version -r @ci/version/files.txt

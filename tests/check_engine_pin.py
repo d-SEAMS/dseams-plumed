@@ -15,7 +15,14 @@ def main() -> int:
     tag = os.environ.get("SEAMS_CORE_TAG", "v2.18.7")
     root = Path(__file__).resolve().parents[1]
     lines = (root / "subprojects" / "seams-core.wrap").read_text().splitlines()
-    revision = [ln.split("=", 1)[1].strip() for ln in lines if ln.startswith("revision")]
+    revision = []
+    for ln in lines:
+        body = ln.split("#", 1)[0]
+        if "=" not in body:
+            continue
+        key, value = body.split("=", 1)
+        if key.strip() == "revision":
+            revision.append(value.strip())
     if revision != [tag]:
         print(f"seams-core wrap revision {revision!r} is not {tag}", file=sys.stderr)
         return 1

@@ -90,6 +90,9 @@ def main(argv):
         print("no dump to test against", file=sys.stderr)
         return 2
     frames = read_dump_frames(dump, nmax)
+    if not frames or not frames[0][1]:
+        print("dump contained no atoms", file=sys.stderr)
+        return 2
     n = len(frames[0][1])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
@@ -130,6 +133,9 @@ def main(argv):
     if walk is not None:
         ref = [l.split() for l in walk.read_text().splitlines() if l and not l.startswith("#")]
         # walk_compare columns: frame nop chill_cubic chill_hex chill_interfacial ... chill_ice(8) chill_max(9)
+        if len(rows) != len(ref):
+            print(f"frame count {len(rows)} != {len(ref)}", file=sys.stderr)
+            return 1
         #                        ... seed_ih(14) seed_ic(15) seed_both(16) seed_ice(17) seed_max(18) seed_clus(19)
         bad = 0
         for r, w in zip(rows, ref):
