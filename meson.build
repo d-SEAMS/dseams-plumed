@@ -1,10 +1,10 @@
 project('dseams-plumed', 'cpp',
-  version: '0.5.2',
+  version: '0.5.3',
   license: 'MIT',
   default_options: ['cpp_std=c++20', 'buildtype=release', 'warning_level=2'])
 
 # The engine: an installed seams-core (pkg-config seams-core) at 2.14.0 or
-# newer, or the wrap. The wrap revision is the tag v2.14.0.
+# newer, or the wrap. The wrap revision is the tag v2.18.7.
 yds_dep = dependency('seams-core', version: '>=2.14.0', required: false)
 seams_from_wrap = not yds_dep.found()
 if seams_from_wrap

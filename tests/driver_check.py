@@ -101,11 +101,31 @@ def main(argv):
         (tmp / "plumed.dat").write_text("LOAD FILE=" + module + "\n" + dat)
         cmd = [plumed, "driver", "--plumed", "plumed.dat", "--ixyz", "traj.xyz",
                "--length-units", "A"]
-        proc = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
+        default_env = os.environ.copy()
+        default_env.pop("SEAMS_PRODUCT", None)
+        default_env.pop("SEAMS_SUM", None)
+        proc = subprocess.run(cmd, cwd=tmp, env=default_env, capture_output=True, text=True)
         if proc.returncode != 0:
             print(proc.stdout[-4000:], proc.stderr[-4000:], file=sys.stderr)
             return proc.returncode
         rows = [l.split() for l in (tmp / "ICE").read_text().splitlines() if not l.startswith("#")]
+
+        # Fresh subprocess verifying parity under SEAMS_PRODUCT=ozaki-ii and SEAMS_SUM=repro.
+        (tmp / "ICE").unlink()
+        ozaki_env = default_env.copy()
+        ozaki_env["SEAMS_PRODUCT"] = "ozaki-ii"
+        ozaki_env["SEAMS_SUM"] = "repro"
+        ozaki_proc = subprocess.run(cmd, cwd=tmp, env=ozaki_env, capture_output=True, text=True)
+        if ozaki_proc.returncode != 0:
+            print(ozaki_proc.stdout[-4000:], ozaki_proc.stderr[-4000:], file=sys.stderr)
+            return ozaki_proc.returncode
+        ozaki_rows = [l.split() for l in (tmp / "ICE").read_text().splitlines() if not l.startswith("#")]
+        if ozaki_rows != rows:
+            print(
+                f"ozaki-ii/repro ICE output differs from default: {ozaki_rows[:3]} != {rows[:3]}",
+                file=sys.stderr,
+            )
+            return 1
     print(f"frames {len(rows)}; first {rows[0]}; last {rows[-1]}")
     if walk is not None:
         ref = [l.split() for l in walk.read_text().splitlines() if l and not l.startswith("#")]

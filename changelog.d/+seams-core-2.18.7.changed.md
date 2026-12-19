@@ -1,0 +1,1 @@
+Pin `subprojects/seams-core.wrap`, `tests/check_engine_pin.py`, and CI `SEAMS_CORE_TAG` to `v2.18.7` (pinning `rgsafemath` v0.7.0 and fixing cross-architecture double-double ring counts) and refresh the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml` for `v0.5.3`.
