@@ -10,6 +10,18 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.5.3] - 2026-12-19
+
+
+### Added
+
+- Verify exact `ICE` output parity in `tests/driver_check.py` between the default path and a fresh `plumed driver` subprocess with `SEAMS_PRODUCT=ozaki-ii` and `SEAMS_SUM=repro`.
+
+### Changed
+
+- Pin `subprojects/seams-core.wrap`, `tests/check_engine_pin.py`, and CI `SEAMS_CORE_TAG` to `v2.18.7` (pinning `rgsafemath` v0.7.0 and fixing cross-architecture double-double ring counts) and refresh the deterministic PLUMED-NEST archive MD5 in `nest/nest.yml` for `v0.5.3`.
+
+
 ## [0.5.2] - 2026-12-17
 
 
