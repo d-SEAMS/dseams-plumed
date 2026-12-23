@@ -41,7 +41,8 @@ symbols when =LOAD= dlopens the file, so the module does not link
 against libplumed. An installed =seams-core= (=pkg-config seams-core=)
 supplies the engine; the wrap is the fallback.
 
-The wrap pins the seams-core tag =v2.14.0=. An installed engine is
+The wrap builds the seams-core release named by =revision= in
+[[file:subprojects/seams-core.wrap][=subprojects/seams-core.wrap=]]. An installed engine is
 accepted when =pkg-config seams-core= reports 2.14.0 or newer. The
 setup passes =-Dseams-core:with_tests=false= so =meson test= runs this
 module's driver tests. The engine's own suite stays in seams-core.
@@ -81,7 +82,7 @@ so those four tests run there.
 A build without chemfiles or readcon-core (for example
 =-Dseams-core:with_chemfiles=disabled -Dseams-core:with_readcon=disabled=)
 does not register those four tests. It still configures, builds, and
-passes the other five (the four =plumed driver= checks and
+passes the other six (the five =plumed driver= checks and
 =feature_query=); only the reported flag values change to =no=.
 
 With pixi (plumed, compilers, meson):
@@ -107,13 +108,17 @@ tree) or an installed path so the engine libraries stay reachable.
 On PLUMED 2.10 or later, the PLUMED-NEST egg
 [[https://www.plumed-nest.org/eggs/26/018/][plumID:26.018]] (v0.4.1)
 bundles =dseams_plumed.cpp=, which =LOAD= compiles on first use,
-together with =plumed.dat= and =frame.xyz=.
+together with =plumed.dat= and =frame.xyz=. That version counts
+correctly in orthorhombic boxes only. For a tilted box take the archive
+of 0.5.6 or newer from the
+[[https://github.com/d-SEAMS/dseams-plumed/releases][releases page]].
 
 * Keywords
 
 =ATOMS= (required) names the oxygen atoms of the water molecules.
 
 =CUTOFF= (default 3.5) sets the neighbour cutoff in A for the =CHILL+= graph.
+Two molecules are neighbours when they are strictly closer than that.
 
 =CANDIDATE= (default 5.5) sets the candidate shell in A for the four-nearest walk.
 
@@ -233,7 +238,7 @@ LAMMPS =units real= matches the A unit of the engine.
 
 * Driver tests
 
-Meson registers four =plumed driver= checks.
+Meson registers five =plumed driver= checks.
 
 The nucleation check lives in =tests/driver_check.py=. It converts a
 LAMMPS dump to xyz and runs the driver with the module loaded. Per
@@ -254,6 +259,11 @@ oxygen lattice. It checks =nionice= 2, =nionfront= 0, =nionliq= 0, with
 =driver_guests= (=tests/guest_check.py=) builds a 5x5x5 simple-cubic
 lattice with =SIGNATURE=4:6= and a guest at 64 of the 125 cube centres.
 It checks =ncages= 125, =noccupied= 64, =nmultiple= 0 and =nfreeguest= 0.
+
+=driver_tilted= (=tests/tilt_check.py=) writes a cubic-diamond crystal
+and a simple-cubic lattice with guests in an orthorhombic cell and in
+three tilted cells. The tilts are whole lattice constants, so every cell
+repeats the same crystal and must give the same counts.
 
 =driver_library= (=tests/library_check.py=) writes a cubic-diamond
 lattice, emits its key library with =seams fingerprint --emit-library=,
@@ -297,8 +307,8 @@ Elucidation Analysis for Molecular Simulations. /J. Chem. Inf. Model./
 * Continuous integration
 
 Every push to =main= checks that the wrap revision is the seams-core
-tag =v2.14.0=, builds the module in the pixi environment, and runs the
-driver tests (=pixi run test=).
+release tag set in the workflow, builds the module in the pixi
+environment, and runs the driver tests (=pixi run test=).
 The docs workflow builds the site with =mkdocs build --strict=, checks
 the links in this file and the site with lychee, and publishes the site
 to GitHub Pages from =main=.

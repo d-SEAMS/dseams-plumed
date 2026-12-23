@@ -10,6 +10,19 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.5.6] - 2026-12-23
+
+### Changed
+
+- Pin `subprojects/seams-core.wrap`, `tests/check_engine_pin.py`, and CI `SEAMS_CORE_TAG` to `v2.20.0` (`rgsafemath` v0.9.0, `linkcell` v0.8.7). A pair within rounding of `CUTOFF` is decided exactly from the scaled coordinates and the box. `rgsafemath` is a required part of the engine, so `-Dseams-core:with_rgsafemath=disabled` stops the setup.
+
+### Fixed
+
+- `DSEAMS_CAGES` uses the right cell when the periodic box is tilted. It passed the box edges where the engine expects the bound spans of a LAMMPS dump, so the engine worked on a smaller cell, and the neighbour graphs, rings, cages and `CHILL+` labels of tilted boxes were wrong in every earlier release. Orthorhombic boxes are unaffected. The PLUMED-NEST source has the same correction, and `tests/tilt_check.py` compares one crystal in an orthorhombic cell and in three tilted cells.
+- `README.org` and `docs/install.md` named `v2.14.0` as the engine the Meson wrap builds. They refer to `subprojects/seams-core.wrap` instead, which holds the tag.
+- `tests/driver_check.py` finds the engine's cubic ice trajectory from every build directory. It searched relative to the working directory, so `driver_nucleation` failed when the build directory was outside the source tree.
+
+
 ## [0.5.5] - 2026-12-19
 
 ### Changed

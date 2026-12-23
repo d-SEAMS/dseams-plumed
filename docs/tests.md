@@ -1,6 +1,6 @@
 # Driver tests
 
-Meson registers four `plumed driver` checks that exercise every mode of
+Meson registers five `plumed driver` checks that exercise every mode of
 `DSEAMS_CAGES`, and `feature_query`. When this build uses the seams-core
 wrap and both readers are compiled in, Meson also registers
 `reader_fail_pdb`, `reader_fail_gro`, `reader_fail_dcd`, and
@@ -27,9 +27,11 @@ with per-frame periodic cell vectors on the comment line, loads
 `libdseams_plumed.so`, and runs `plumed driver` without requiring the
 molfile plugin.
 
-With no trajectory arguments, the script tests the bundled 4096-molecule mW
-cubic ice fixture (`mW_cubic.lammpstrj`) and verifies that every molecule
-belongs to a single cage cluster (`nice == nmax == 4096`):
+With no trajectory arguments, the script tests 4096 mW molecules of cubic
+ice and verifies that every molecule belongs to a single cage cluster
+(`nice == nmax == 4096`). It takes `mW_cubic.lammpstrj` when that file is
+present, and otherwise `cubic-real-7.fixture.lammpstrj` from the source tree
+of the engine:
 
 ```bash
 pixi run python tests/driver_check.py \
@@ -58,6 +60,17 @@ lattice retains its cage assignment.
 `tests/guest_check.py` builds a periodic 5x5x5 simple-cubic lattice (125
 sites) with `K=6`, `SIGNATURE=4:6`, and 64 guests at unit-cube centres, and
 checks `ncages = 125`, `noccupied = 64`, `nmultiple = 0`, and
+`nfreeguest = 0`.
+
+### Tilted cells (`driver_tilted`)
+
+`tests/tilt_check.py` writes one 512-site cubic-diamond crystal in an
+orthorhombic cell and in three tilted cells. The tilts are whole lattice
+constants, so every cell repeats the same crystal. The script checks that
+each cell gives the same cage, `CHILL+`, six-ring, and topology-class
+counts, for example `nice = nmax = chillice = 512` and `sixrings = 1024`. A
+6x6x6 simple-cubic lattice with 64 guests goes through the same four cells
+and must give `ncages = 216`, `noccupied = 64`, `nmultiple = 0`, and
 `nfreeguest = 0`.
 
 ### Library (`driver_library`)

@@ -7,7 +7,8 @@ All distance cutoffs and radii are in Ångströms. `LENGTH_SCALE` converts
 positions and periodic box vectors from the PLUMED length unit into
 Ångströms (`10.0` for default nanometres, `1.0` after `UNITS LENGTH=A`).
 Both orthorhombic and triclinic periodic boxes (in the LAMMPS convention
-used by PLUMED) are supported.
+used by PLUMED) are supported. Triclinic boxes need release 0.5.6 or newer:
+older releases count in the wrong cell when the box is tilted.
 
 ## Keywords
 
@@ -28,6 +29,13 @@ used by PLUMED) are supported.
 | `GUEST_RADIUS` | compulsory | `4.0` | Maximum distance in Å from a guest to its nearest `SIGNATURE` cage centre. |
 
 Omit `IONS`, `LIBRARY`, `SIGNATURE`, and `GUESTS` when unused.
+
+Two molecules are neighbours in the `CHILL+` graph when their nearest images
+are strictly closer than `CUTOFF`. With `seams-core` 2.20.0 or newer a pair
+within rounding of the cutoff is decided exactly from the scaled coordinates
+and the box, whatever the order of the atoms. Choose a `CUTOFF` between two
+neighbour shells: for a shell that lies exactly at the cutoff, the last
+digits of the coordinates decide.
 
 ## Components
 

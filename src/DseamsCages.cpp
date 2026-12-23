@@ -393,8 +393,9 @@ void DseamsCages::calculate() {
     cloud.idIndexMap[i + 1] = i;
   }
   // PLUMED keeps a along x and b in the xy plane, the LAMMPS convention:
-  // spans lx, ly, lz then tilts xy, xz, yz. The engine's minimum image
-  // reads that six-vector.
+  // edges lx, ly, lz and tilts xy, xz, yz. The engine stores a tilted cell
+  // as the bound spans of a LAMMPS dump, which are wider than the edges by
+  // the tilts, so its own conversion fills the box.
   const Tensor box = getBox();
   const double lx = box(0, 0) * lengthScale_;
   const double ly = box(1, 1) * lengthScale_;
@@ -405,13 +406,10 @@ void DseamsCages::calculate() {
   if (box(0, 1) != 0.0 || box(0, 2) != 0.0 || box(1, 2) != 0.0) {
     error("DSEAMS_CAGES needs a reduced cell (a along x, b in the xy plane)");
   }
-  if (!(lx > 0.0) || !(ly > 0.0) || !(lz > 0.0)) {
+  if (!nneigh::setBoxFromLammpsEdges(cloud.box, cloud.boxLow, 0.0, 0.0, 0.0, lx,
+                                     ly, lz, xy, xz, yz)) {
     error("the periodic box has a non-positive edge");
   }
-  const bool tilted = xy != 0.0 || xz != 0.0 || yz != 0.0;
-  cloud.box = tilted ? std::vector<double>{lx, ly, lz, xy, xz, yz}
-                     : std::vector<double>{lx, ly, lz};
-  cloud.boxLow = {0.0, 0.0, 0.0};
 
   // CHILL+ on the cutoff graph
   auto cutRows = nneigh::neighListO(cutoff_, cloud, 1);
