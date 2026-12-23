@@ -51,6 +51,11 @@ if pymod.found()
     args: [meson.project_source_root() / 'tests' / 'guest_check.py',
            plumed.full_path(), mod.full_path()],
     timeout: 600)
+  test('driver_tilted',
+    pymod,
+    args: [meson.project_source_root() / 'tests' / 'tilt_check.py',
+           plumed.full_path(), mod.full_path()],
+    timeout: 600)
   # Reports dseams_plumed_has_chemfiles()/has_readcon() every build, whether
   # or not the engine has those optional readers: a build without them must
   # still succeed (and this test with it), only the printed values differ.
@@ -82,7 +87,7 @@ if pymod.found()
     # engine. Without them the CLI throws "not in this build" instead, so
     # these four tests are registered only for a wrap build that has both.
     # A build with the readers disabled still passes every test it
-    # registers (the four drivers and feature_query). CI enables both.
+    # registers (the five drivers and feature_query). CI enables both.
     # An installed engine is not the patched CLI this test drives.
     engine_readers = false
     if seams_from_wrap

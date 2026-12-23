@@ -81,7 +81,7 @@ so those four tests run there.
 A build without chemfiles or readcon-core (for example
 =-Dseams-core:with_chemfiles=disabled -Dseams-core:with_readcon=disabled=)
 does not register those four tests. It still configures, builds, and
-passes the other five (the four =plumed driver= checks and
+passes the other six (the five =plumed driver= checks and
 =feature_query=); only the reported flag values change to =no=.
 
 With pixi (plumed, compilers, meson):
@@ -233,7 +233,7 @@ LAMMPS =units real= matches the A unit of the engine.
 
 * Driver tests
 
-Meson registers four =plumed driver= checks.
+Meson registers five =plumed driver= checks.
 
 The nucleation check lives in =tests/driver_check.py=. It converts a
 LAMMPS dump to xyz and runs the driver with the module loaded. Per
@@ -254,6 +254,11 @@ oxygen lattice. It checks =nionice= 2, =nionfront= 0, =nionliq= 0, with
 =driver_guests= (=tests/guest_check.py=) builds a 5x5x5 simple-cubic
 lattice with =SIGNATURE=4:6= and a guest at 64 of the 125 cube centres.
 It checks =ncages= 125, =noccupied= 64, =nmultiple= 0 and =nfreeguest= 0.
+
+=driver_tilted= (=tests/tilt_check.py=) writes one cubic-diamond crystal
+in an orthorhombic cell and in three tilted cells. The tilts are whole
+lattice constants, so every cell repeats the same crystal and must give
+the same counts.
 
 =driver_library= (=tests/library_check.py=) writes a cubic-diamond
 lattice, emits its key library with =seams fingerprint --emit-library=,

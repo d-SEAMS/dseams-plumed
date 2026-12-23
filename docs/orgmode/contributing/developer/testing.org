@@ -24,14 +24,14 @@ meson test -C build --print-errorlogs
 
 =-Dseams-core:with_tests=false= keeps =meson test= to this module's
 checks; the engine's own suite stays in seams-core. With both optional
-readers compiled into the wrap that is four =plumed driver= checks,
+readers compiled into the wrap that is five =plumed driver= checks,
 =feature_query=, and four =seams read= failure checks
 (=reader_fail_pdb=, =reader_fail_gro=, =reader_fail_dcd=,
 =reader_fail_con=). A build that disables both readers does not register
-the four failure checks, so it runs the other five. See the reader-facing
+the four failure checks, so it runs the other six. See the reader-facing
 [[https://plumed.dseams.info/tests/][Driver tests]] page for what each of
-=driver_nucleation=, =driver_ions=, =driver_guests= and =driver_library=
-checks and how to run them against your own trajectory.
+=driver_nucleation=, =driver_ions=, =driver_guests=, =driver_tilted= and
+=driver_library= checks and how to run them against your own trajectory.
 
 *** Feature query (=feature_query=)
 
@@ -104,7 +104,7 @@ meson test -C build-noreaders --print-errorlogs
 python3 tests/feature_check.py \
   "$(pixi run which plumed)" "$PWD/build-noreaders/libdseams_plumed.so"
 # -> has_chemfiles=False has_readcon=False; the four reader_fail_* tests
-# are not registered, and the other five still pass.
+# are not registered, and the other six still pass.
 #+end_src
 
 The =seams-core= summary printed by =meson setup= reports

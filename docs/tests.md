@@ -1,6 +1,6 @@
 # Driver tests
 
-Meson registers four `plumed driver` checks that exercise every mode of
+Meson registers five `plumed driver` checks that exercise every mode of
 `DSEAMS_CAGES`, and `feature_query`. When this build uses the seams-core
 wrap and both readers are compiled in, Meson also registers
 `reader_fail_pdb`, `reader_fail_gro`, `reader_fail_dcd`, and
@@ -59,6 +59,14 @@ lattice retains its cage assignment.
 sites) with `K=6`, `SIGNATURE=4:6`, and 64 guests at unit-cube centres, and
 checks `ncages = 125`, `noccupied = 64`, `nmultiple = 0`, and
 `nfreeguest = 0`.
+
+### Tilted cells (`driver_tilted`)
+
+`tests/tilt_check.py` writes one 512-site cubic-diamond crystal in an
+orthorhombic cell and in three tilted cells. The tilts are whole lattice
+constants, so every cell repeats the same crystal. The script checks that
+each cell gives the same cage, `CHILL+`, six-ring, and topology-class
+counts, for example `nice = nmax = chillice = 512` and `sixrings = 1024`.
 
 ### Library (`driver_library`)
 

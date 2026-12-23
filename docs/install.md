@@ -25,7 +25,7 @@ pixi run test
 ```
 
 `pixi run build` verifies the engine wrap pin, configures `build/`, and
-compiles `build/libdseams_plumed.so`. `pixi run test` runs the four
+compiles `build/libdseams_plumed.so`. `pixi run test` runs the five
 `plumed driver` checks described in [Driver tests](tests.md).
 
 ## Without pixi
