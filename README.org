@@ -260,10 +260,10 @@ oxygen lattice. It checks =nionice= 2, =nionfront= 0, =nionliq= 0, with
 lattice with =SIGNATURE=4:6= and a guest at 64 of the 125 cube centres.
 It checks =ncages= 125, =noccupied= 64, =nmultiple= 0 and =nfreeguest= 0.
 
-=driver_tilted= (=tests/tilt_check.py=) writes one cubic-diamond crystal
-in an orthorhombic cell and in three tilted cells. The tilts are whole
-lattice constants, so every cell repeats the same crystal and must give
-the same counts.
+=driver_tilted= (=tests/tilt_check.py=) writes a cubic-diamond crystal
+and a simple-cubic lattice with guests in an orthorhombic cell and in
+three tilted cells. The tilts are whole lattice constants, so every cell
+repeats the same crystal and must give the same counts.
 
 =driver_library= (=tests/library_check.py=) writes a cubic-diamond
 lattice, emits its key library with =seams fingerprint --emit-library=,

@@ -66,7 +66,10 @@ checks `ncages = 125`, `noccupied = 64`, `nmultiple = 0`, and
 orthorhombic cell and in three tilted cells. The tilts are whole lattice
 constants, so every cell repeats the same crystal. The script checks that
 each cell gives the same cage, `CHILL+`, six-ring, and topology-class
-counts, for example `nice = nmax = chillice = 512` and `sixrings = 1024`.
+counts, for example `nice = nmax = chillice = 512` and `sixrings = 1024`. A
+6x6x6 simple-cubic lattice with 64 guests goes through the same four cells
+and must give `ncages = 216`, `noccupied = 64`, `nmultiple = 0`, and
+`nfreeguest = 0`.
 
 ### Library (`driver_library`)
 
