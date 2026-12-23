@@ -108,7 +108,10 @@ tree) or an installed path so the engine libraries stay reachable.
 On PLUMED 2.10 or later, the PLUMED-NEST egg
 [[https://www.plumed-nest.org/eggs/26/018/][plumID:26.018]] (v0.4.1)
 bundles =dseams_plumed.cpp=, which =LOAD= compiles on first use,
-together with =plumed.dat= and =frame.xyz=.
+together with =plumed.dat= and =frame.xyz=. That version counts
+correctly in orthorhombic boxes only. For a tilted box take the archive
+of 0.5.6 or newer from the
+[[https://github.com/d-SEAMS/dseams-plumed/releases][releases page]].
 
 * Keywords
 

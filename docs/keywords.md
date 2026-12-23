@@ -7,7 +7,8 @@ All distance cutoffs and radii are in Ångströms. `LENGTH_SCALE` converts
 positions and periodic box vectors from the PLUMED length unit into
 Ångströms (`10.0` for default nanometres, `1.0` after `UNITS LENGTH=A`).
 Both orthorhombic and triclinic periodic boxes (in the LAMMPS convention
-used by PLUMED) are supported.
+used by PLUMED) are supported. Triclinic boxes need release 0.5.6 or newer:
+older releases count in the wrong cell when the box is tilted.
 
 ## Keywords
 

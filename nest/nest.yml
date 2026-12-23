@@ -15,6 +15,7 @@ doi: 10.1021/acs.jcim.0c00031
 plumed_version: "2.10"
 history:
   2026-11-17: Initial submission of DSEAMS_CAGES built on seams-core v2.14.0.
+  2026-12-23: Correct the counts in tilted boxes. Orthorhombic boxes keep their counts.
 plumed_input:
   - plumed.dat
 instructions: >

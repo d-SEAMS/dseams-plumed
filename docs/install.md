@@ -101,6 +101,14 @@ plumed driver --plumed plumed.dat --ixyz frame.xyz --length-units A
 The command writes `ICE`, `BRINE`, and `HYDRATE`, matching `reference/ICE`,
 `reference/BRINE`, and `reference/HYDRATE`.
 
+!!! warning "Tilted boxes need release 0.5.6 or newer"
+    `v0.4.1` hands the engine the wrong cell when the periodic box is tilted,
+    and every count in such a box is wrong. Orthorhombic boxes are
+    unaffected. For a tilted box, take the `nest.zip` archive of 0.5.6 or
+    newer from the
+    [releases page](https://github.com/d-SEAMS/dseams-plumed/releases). It
+    runs with the same commands.
+
 !!! note "C++17 compiler requirement"
     `plumed mklib` must compile `dseams_plumed.cpp` with C++17. PLUMED 2.10
     configures C++17 by default; PLUMED 2.9 defaults to C++11 and compiles
