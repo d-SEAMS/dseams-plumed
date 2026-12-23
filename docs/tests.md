@@ -27,9 +27,11 @@ with per-frame periodic cell vectors on the comment line, loads
 `libdseams_plumed.so`, and runs `plumed driver` without requiring the
 molfile plugin.
 
-With no trajectory arguments, the script tests the bundled 4096-molecule mW
-cubic ice fixture (`mW_cubic.lammpstrj`) and verifies that every molecule
-belongs to a single cage cluster (`nice == nmax == 4096`):
+With no trajectory arguments, the script tests 4096 mW molecules of cubic
+ice and verifies that every molecule belongs to a single cage cluster
+(`nice == nmax == 4096`). It takes `mW_cubic.lammpstrj` when that file is
+present, and otherwise `cubic-real-7.fixture.lammpstrj` from the source tree
+of the engine:
 
 ```bash
 pixi run python tests/driver_check.py \

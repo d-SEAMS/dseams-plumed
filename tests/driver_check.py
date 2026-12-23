@@ -77,12 +77,12 @@ def main(argv):
     if "--frames" in argv:
         nmax = int(argv[argv.index("--frames") + 1])
     if dump is None:
+        # found from this file, so the build directory may lie anywhere
+        traj = pathlib.Path(__file__).resolve().parents[1] / "subprojects/seams-core/input/traj"
         for cand in [data / "mW_cubic.lammpstrj",
                      data / "cubic-real-7.fixture.lammpstrj",
-                     pathlib.Path("subprojects/seams-core/input/traj/mW_cubic.lammpstrj"),
-                     pathlib.Path("../subprojects/seams-core/input/traj/mW_cubic.lammpstrj"),
-                     pathlib.Path("subprojects/seams-core/input/traj/cubic-real-7.fixture.lammpstrj"),
-                     pathlib.Path("../subprojects/seams-core/input/traj/cubic-real-7.fixture.lammpstrj")]:
+                     traj / "mW_cubic.lammpstrj",
+                     traj / "cubic-real-7.fixture.lammpstrj"]:
             if cand.is_file():
                 dump = cand
                 break

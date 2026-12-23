@@ -1,0 +1,1 @@
+`tests/driver_check.py` finds the engine's cubic ice trajectory from every build directory. It searched relative to the working directory, so `driver_nucleation` failed when the build directory was outside the source tree.
