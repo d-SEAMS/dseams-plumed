@@ -241,7 +241,7 @@ PR merge commits, visible in =git log --oneline=).
      #+end_src
 
    - =./.github/actions/test-env= with toolchain =gcc=
-   - fetch seams-core at =SEAMS_CORE_TAG= and the Eigen 3.4.0 tarball,
+   - fetch seams-core at =NEST_SEAMS_CORE_TAG= and the Eigen 3.4.0 tarball,
      then =sha256sum -c= the tarball against =EIGEN_SHA256=
    - build and verify the NEST archive:
 

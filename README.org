@@ -41,7 +41,8 @@ symbols when =LOAD= dlopens the file, so the module does not link
 against libplumed. An installed =seams-core= (=pkg-config seams-core=)
 supplies the engine; the wrap is the fallback.
 
-The wrap pins the seams-core tag =v2.14.0=. An installed engine is
+The wrap builds the seams-core release named by =revision= in
+[[file:subprojects/seams-core.wrap][=subprojects/seams-core.wrap=]]. An installed engine is
 accepted when =pkg-config seams-core= reports 2.14.0 or newer. The
 setup passes =-Dseams-core:with_tests=false= so =meson test= runs this
 module's driver tests. The engine's own suite stays in seams-core.
@@ -303,8 +304,8 @@ Elucidation Analysis for Molecular Simulations. /J. Chem. Inf. Model./
 * Continuous integration
 
 Every push to =main= checks that the wrap revision is the seams-core
-tag =v2.14.0=, builds the module in the pixi environment, and runs the
-driver tests (=pixi run test=).
+release tag set in the workflow, builds the module in the pixi
+environment, and runs the driver tests (=pixi run test=).
 The docs workflow builds the site with =mkdocs build --strict=, checks
 the links in this file and the site with lychee, and publishes the site
 to GitHub Pages from =main=.

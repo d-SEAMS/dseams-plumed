@@ -8,8 +8,9 @@ Meson queries `plumed info --include-dir` for the PLUMED headers. The PLUMED
 kernel resolves its symbols when `LOAD` opens the module, so
 `libdseams_plumed.so` does not link against `libplumed`. An installed
 `seams-core` (`pkg-config seams-core` reporting 2.14.0 or newer) supplies
-the engine; otherwise Meson automatically downloads and builds the bundled
-`seams-core` `v2.14.0` wrap.
+the engine; otherwise Meson downloads and builds the `seams-core` release
+named in
+[`subprojects/seams-core.wrap`](https://github.com/d-SEAMS/dseams-plumed/blob/main/subprojects/seams-core.wrap).
 
 ## With pixi
 
