@@ -1,0 +1,1 @@
+Pin `subprojects/seams-core.wrap`, `tests/check_engine_pin.py`, and CI `SEAMS_CORE_TAG` to `v2.20.0` (`rgsafemath` v0.9.0, `linkcell` v0.8.7). A pair within rounding of `CUTOFF` is decided exactly from the scaled coordinates and the box. `rgsafemath` is a required part of the engine, so `-Dseams-core:with_rgsafemath=disabled` stops the setup.

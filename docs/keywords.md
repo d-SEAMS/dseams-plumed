@@ -29,6 +29,13 @@ used by PLUMED) are supported.
 
 Omit `IONS`, `LIBRARY`, `SIGNATURE`, and `GUESTS` when unused.
 
+Two molecules are neighbours in the `CHILL+` graph when their nearest images
+are strictly closer than `CUTOFF`. With `seams-core` 2.20.0 or newer a pair
+within rounding of the cutoff is decided exactly from the scaled coordinates
+and the box, whatever the order of the atoms. Choose a `CUTOFF` between two
+neighbour shells: for a shell that lies exactly at the cutoff, the last
+digits of the coordinates decide.
+
 ## Components
 
 Every component is a non-periodic integer count with no derivatives. PLUMED

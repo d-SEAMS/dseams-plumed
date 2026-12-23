@@ -114,6 +114,7 @@ together with =plumed.dat= and =frame.xyz=.
 =ATOMS= (required) names the oxygen atoms of the water molecules.
 
 =CUTOFF= (default 3.5) sets the neighbour cutoff in A for the =CHILL+= graph.
+Two molecules are neighbours when they are strictly closer than that.
 
 =CANDIDATE= (default 5.5) sets the candidate shell in A for the four-nearest walk.
 
