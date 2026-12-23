@@ -1,5 +1,5 @@
 # [[[cog import re; v = re.search(r"version:\s*'([^']+)'", open("meson.build").read()).group(1); cog.outl("url: https://github.com/d-SEAMS/dseams-plumed/releases/download/v%s/dseams-plumed-v%s-nest.zip" % (v, v))]]]
-url: https://github.com/d-SEAMS/dseams-plumed/releases/download/v0.5.5/dseams-plumed-v0.5.5-nest.zip
+url: https://github.com/d-SEAMS/dseams-plumed/releases/download/v0.5.6/dseams-plumed-v0.5.6-nest.zip
 # [[[end]]]
 pname: d-SEAMS cage counts
 title: d-SEAMS cage counts as PLUMED collective variables
@@ -29,4 +29,4 @@ instructions: >
   ICE, BRINE, and HYDRATE reference outputs. ATOMS is one oxygen per
   water, IONS one atom per ion, and GUESTS one atom per guest. The
   methods paper is 10.1021/acs.jcim.0c00031.
-md5: eb283e4deb28fdf86196e5c72255885f
+md5: 43d246237c0ae6c42ddbf66ee79d438d

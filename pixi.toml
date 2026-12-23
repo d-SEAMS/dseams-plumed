@@ -17,7 +17,7 @@ topology keys. The linked seams-core engine optionally reads PDB/GRO/DCD \
 dseams_plumed_has_chemfiles()/dseams_plumed_has_readcon() report but do \
 not use."""
 # [[[cog import re; cog.outl('version = "%s"' % re.search(r"version:\s*'([^']+)'", open("meson.build").read()).group(1))]]]
-version = "0.5.5"
+version = "0.5.6"
 # [[[end]]]
 channels = ["conda-forge"]
 platforms = ["linux-64", "osx-64", "osx-arm64"]
