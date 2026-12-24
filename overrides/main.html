@@ -3,10 +3,51 @@
 {% block extrahead %}
   <link rel="icon" type="image/png" sizes="32x32" href="{{ 'assets/favicon-32.png' | url }}">
   <link rel="apple-touch-icon" href="{{ 'assets/apple-touch-icon.png' | url }}">
-  <script defer src="https://antics-api.turtletech.us/antics.js"></script>
+  <script defer src="https://antics-api.turtletech.us/antics.js" data-token="7024bf5428e541bdb95420602d44227e" data-errors="true"></script>
+  <script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+  <style>
+    .manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+    .manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+    .manual-services img{max-width:100%;height:auto}
+    html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+    .manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+    .manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+    .manual-services .service-provider{font-size:.9em;text-decoration:underline}
+    @media(max-width:44rem){
+      article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+      :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+      .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+      :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+      :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+    }
+  </style>
 {% endblock %}
 
 {% block header %}
   {% include "partials/dseams-family.html" %}
+  {{ super() }}
+{% endblock %}
+
+{% block footer %}
+  <div class="md-grid">
+    <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+      <a href="https://antics.turtletech.us/share/d330088a-8a61-4871-b479-32a5d8e9c32c">
+        <img src="{{ 'assets/badges/antics-badge.svg' | url }}" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/dseams-plumed#adoption">
+        <img src="{{ 'assets/badges/meerkat-badge.svg' | url }}" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://scimap.rgoswami.me/reports/dseams-plumed#citation">
+        <img src="{{ 'assets/badges/ookcite-badge.svg' | url }}" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <a href="https://snapper.turtletech.us/community/">
+        <img src="{{ 'assets/badges/snapper-badge.svg' | url }}" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+      <button type="button" class="sembr-toggle" aria-pressed="false">
+        One sentence per line <span class="sembr-state">off</span>
+      </button>
+      <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+    </div>
+  </div>
   {{ super() }}
 {% endblock %}
