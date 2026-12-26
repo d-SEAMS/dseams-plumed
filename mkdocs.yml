@@ -1,5 +1,5 @@
 site_name: dseams-plumed
-site_description: PLUMED action for d-SEAMS topological ice and cage analysis with the Chemical Identification of Local Liquid-like and Solid-like Habitats Plus classifier
+site_description: Count ice environments, cages and guest molecules with DSEAMS_CAGES in PLUMED. Read the counts at each step of a simulation.
 site_url: https://plumed.dseams.info/
 repo_url: https://github.com/d-SEAMS/dseams-plumed
 repo_name: d-SEAMS/dseams-plumed
