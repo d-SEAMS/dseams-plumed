@@ -13,10 +13,45 @@ from urllib.parse import urljoin
 from xml.etree import ElementTree
 
 SITE_NAME = "dseams-plumed"
-SITE_DESCRIPTION = (
-    "PLUMED action for d-SEAMS topological ice and cage analysis with the Chemical "
-    "Identification of Local Liquid-like and Solid-like Habitats Plus classifier"
-)
+PAGE_DESCRIPTIONS = {
+    ".": (
+        "Count ice environments, cages and guest molecules with DSEAMS_CAGES in PLUMED. Read "
+        "the counts at each step of a simulation."
+    ),
+    "cages": (
+        "Use SIGNATURE to identify closed cages by the rings that form their faces. Add GUESTS "
+        "to count the molecules inside each cage."
+    ),
+    "citation": (
+        "Find the methods paper for d-SEAMS and the citation information for calculations with "
+        "DSEAMS_CAGES in PLUMED."
+    ),
+    "install": (
+        "Build the d-SEAMS shared module for an existing PLUMED installation or run the "
+        "example from the PLUMED-NEST archive."
+    ),
+    "ions": (
+        "Keep ions out of the hydrogen-bond network and use IONS to check how their positions "
+        "affect the counts of ice cages."
+    ),
+    "keywords": (
+        "Choose the atoms, neighbours and output components of DSEAMS_CAGES. Look up the "
+        "keywords for CHILL+, cages, ions and topology keys."
+    ),
+    "lammps": (
+        "Use fix plumed to record integer counts from DSEAMS_CAGES during a LAMMPS run. The "
+        "counts have no derivatives."
+    ),
+    "tests": (
+        "Run the five PLUMED driver checks registered by Meson and check which features the "
+        "installed d-SEAMS engine provides."
+    ),
+    "topology": (
+        "Classify oxygen environments by the neighbours within HOPS bonds. Compare topology "
+        "keys with a library of known phases."
+    ),
+}
+SITE_DESCRIPTION = PAGE_DESCRIPTIONS["."]
 SITE_URL = "https://plumed.dseams.info/"
 REPOSITORY = "https://github.com/d-SEAMS/dseams-plumed"
 IMAGE = "https://dseams.info/images/og-card.png"
@@ -118,7 +153,12 @@ def enhance_site(root: Path) -> None:
             label = page.relative_to(root).with_suffix("").as_posix().replace("/", " - ")
             title = f"{title} ({label})"
         seen[title] = page
-        description = f"{title}. {SITE_DESCRIPTION}."
+        relative = page.relative_to(root)
+        section = relative.parent if relative.name == "index.html" else relative.with_suffix("")
+        description = PAGE_DESCRIPTIONS.get(
+            section.as_posix(),
+            f"{title}. Using the d-SEAMS module to analyse water and ice in PLUMED.",
+        )
         canonical = canonical_url(root, page)
         text = TITLE_RE.sub(f"<title>{html.escape(title)}</title>", text, count=1)
         for pattern in SEO_RE:

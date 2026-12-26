@@ -1,0 +1,19 @@
+# dseams-plumed
+
+> Count ice environments, cages and guest molecules with DSEAMS_CAGES in PLUMED. Read the counts at each step of a simulation.
+
+## Manual
+
+- [Overview](https://plumed.dseams.info/)
+- [Cages and guests](https://plumed.dseams.info/cages/)
+- [Citation](https://plumed.dseams.info/citation/)
+- [Installation](https://plumed.dseams.info/install/)
+- [Ions](https://plumed.dseams.info/ions/)
+- [Keywords](https://plumed.dseams.info/keywords/)
+- [Inside LAMMPS](https://plumed.dseams.info/lammps/)
+- [Driver tests](https://plumed.dseams.info/tests/)
+- [Topology keys](https://plumed.dseams.info/topology/)
+
+## Source
+
+- [Repository](https://github.com/d-SEAMS/dseams-plumed)
