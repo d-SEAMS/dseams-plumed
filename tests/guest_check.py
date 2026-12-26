@@ -16,14 +16,13 @@ A = 3.0
 N = 5
 
 
-def main():
+def check(work):
     plumed, module = sys.argv[1], sys.argv[2]
     box = N * A
     pos = [(i * A, j * A, k * A) for i in range(N) for j in range(N) for k in range(N)]
     guests = [((i + 0.5) * A, (j + 0.5) * A, (k + 0.5) * A)
               for i in range(4) for j in range(4) for k in range(4)]
     n = len(pos)
-    work = pathlib.Path(tempfile.mkdtemp(prefix="dseams-guest-"))
     with open(work / "frame.xyz", "w") as fh:
         for _ in range(2):
             fh.write(f"{n + len(guests)}\n{box:.6f} 0 0 0 {box:.6f} 0 0 0 {box:.6f}\n")
@@ -58,6 +57,11 @@ def main():
     assert nmulti == 0, "no cube holds two guests"
     assert nfree == 0, "every guest sits at a cube centre"
     print("ok")
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="dseams-guest-") as tmp:
+        check(pathlib.Path(tmp))
 
 
 if __name__ == "__main__":
