@@ -6,12 +6,12 @@
 
 ** Why doesn't DSEAMS_CAGES read structure files, when seams-core has chemfiles and readcon-core?
 
-seams-core's engine supports PDB/GRO/DCD through
-[[https://chemfiles.org][chemfiles]] and =.con= through
+seams-core's engine supports Protein Data Bank (PDB), GROMACS coordinate (GRO),
+and CHARMM or Nanoscale Molecular Dynamics (NAMD) trajectory (DCD) files
+through [[https://chemfiles.org][chemfiles]] and =.con= through
 [[https://github.com/lode-org/readcon-core][readcon-core]] for its own CLI
 and front ends (=seams-core/src/chemfiles_io.cpp=,
-=seams-core/src/include/internal/seams_input.hpp=). =DSEAMS_CAGES= is a
-PLUMED Colvar, not a standalone analysis program: every frame already
+=seams-core/src/include/internal/seams_input.hpp=). =DSEAMS_CAGES= runs as a PLUMED Colvar: every frame already
 arrives from the host MD engine through PLUMED's own
 =getPosition()=/=getBox()=, so there is nothing for this action to open a
 structure file for. The only file =DSEAMS_CAGES= reads is =LIBRARY=, a
@@ -19,8 +19,8 @@ plain-text topology-key library, via =std::ifstream= (not a structure
 format, and not through chemfiles or readcon-core).
 
 =scripts/generate_nest_source.py= notes the same thing when it amalgamates
-the PLUMED-NEST archive: trajectory I/O is deliberately left out of the
-bundled source because the action never calls it.
+the PLUMED Nest repository (NEST) archive: trajectory I/O is deliberately left
+out of the bundled source because the action never calls it.
 
 ** Then why add =dseams_plumed_has_chemfiles()=/=has_readcon()= at all?
 
@@ -46,39 +46,33 @@ There used to be one, =scripts/project_version.py=, predating =cog.toml=:
 a =--set= flag to write =meson.build='s version and a =--check= flag to
 diff every copy (=pixi.toml=, =CITATION.cff=, =nest/nest.yml=,
 =CHANGELOG.md=) against it. rgpot has no such script for its own
-=ci/version/files.txt= copies: =cog.toml='s =pre_bump_hooks= are exactly
-cogapp and towncrier, and nothing else calls a script to write or check a
-version. This project now follows that exactly: =cog.toml='s two hooks are
+=ci/version/files.txt= copies: =cog.toml='s =pre_bump_hooks= run only
+cogapp and towncrier. This project follows that convention: the two hooks are
 =python3 -m cogapp -I ci/version -r @ci/version/files.txt= and
-=towncrier build --yes --version {{version}}=, full stop. Every copy in
+=towncrier build --yes --version {{version}}=. Every copy in
 =ci/version/files.txt= (=pixi.toml=, =CITATION.cff=, =towncrier.toml=,
 =nest/nest.yml='s =url=) carries a one-line cogapp snippet that reads
-=meson.build= directly (=open("meson.build")= plus a regex), so there is
-no helper module in =ci/version/= either — =-I ci/version= in the hook is
-vestigial (nothing is imported from there any more) but is kept because
-the mandated hook text names it verbatim.
+=meson.build= directly (=open("meson.build")= plus a regex), with no helper
+module in =ci/version/=. The =-I ci/version= flag stays only to match the
+standard hook invocation.
 
 =meson.build='s =version:= is written by hand, the same role rgpot's root
 =Cargo.toml= =[workspace.package]= =version= plays; cocogitto will not
 bump with anything else staged, so that edit is its own commit before
 =cog bump --version X.Y.Z= runs (see
 [[file:release.org::*Preparing a release (maintainer)][release.org]]).
-=nest/nest.yml='s =md5= and the =CHANGELOG.md= section are not cogapp
-copies either, for the same reason the old script treated them specially:
-both depend on the *built* archive, which does not exist until the
-release build runs, so there is nothing a static regex pass can read.
-=nest/nest.yml='s =md5= is still hand-updated as part of release prep, and
-=release.yml= still checks it against the real built archive — with an
-inline =md5sum= comparison in the workflow now, not a script.
-=CHANGELOG.md= is towncrier's job; the second hook runs it directly.
+=nest/nest.yml='s =md5= and the =CHANGELOG.md= section stay outside cogapp:
+both depend on the *built* archive produced during release, beyond what a
+static regex pass can compute. Release prep updates =nest/nest.yml='s =md5= by
+hand, and =release.yml= verifies it against the built archive using an inline
+=md5sum= comparison. Towncrier maintains =CHANGELOG.md= via the second hook.
 
-=scripts/project_version.py= was not only a version-writing/checking
-script, though: =scripts/build_nest_zip.py= imported its
-=read_version()=/=archive_name()= to name the archive it builds. Deleting
-the file outright would have broken NEST archive packaging, which has
-nothing to do with the version-copy-sync rule this pass removes. Those two
-small functions now live directly in =build_nest_zip.py=, the one script
-that actually needs them, instead of a separate importable module.
+To package that built release archive, =scripts/build_nest_zip.py= also
+imported =read_version()= and =archive_name()= from =scripts/project_version.py=
+to name the NEST bundle. Removing =scripts/project_version.py= outright would
+have broken NEST archive packaging, which is separate from version-copy sync.
+Those two helper functions now live inside =build_nest_zip.py=, the only script
+that calls them.
 
 ** Why =changelog.d/= and not =docs/newsfragments/= like rgpot?
 
@@ -90,7 +84,7 @@ adaptation here is purely nominal: the fragment-driven towncrier mechanism
 itself, and the =cocogitto= + =towncrier= release pairing, follow rgpot's
 pattern.
 
-** Why is =cog= not a pixi dependency?
+** Why omit =cog= from pixi dependencies?
 
 cocogitto has no conda-forge package. Install it once with
 =cargo install cocogitto --locked= (a plain Rust toolchain is already a
@@ -111,14 +105,14 @@ environment's =.pixi/envs/version/bin= after it:
 PATH="$HOME/.cargo/bin:$PWD/.pixi/envs/version/bin:$PATH" cog bump --version X.Y.Z
 #+end_src
 
-=pixi install -e version= must have run at least once so that directory
-exists. The =pre_bump_hooks= themselves sidestep the collision from the
-other direction, by calling cogapp through =python3 -m cogapp= rather than
-bare =cog=.
+Run =pixi install -e version= at least once so that the =version= environment
+directory exists on =PATH= for cocogitto's =cog bump= hooks. Those
+=pre_bump_hooks= also avoid any console-script collision by calling cogapp
+through =python3 -m cogapp= rather than bare =cog=.
 
 ** Why does the =version= pixi feature restrict platforms to linux-64/osx-64?
 
-conda-forge does not publish a =cogapp= build for osx-arm64. Restricting
+conda-forge provides no =cogapp= build for osx-arm64. Restricting
 only the =version= feature's platforms (not the whole workspace) keeps
 =pixi install='s default environment solving on every platform in
 =pixi.toml='s =platforms=; only =pixi install -e version= (or

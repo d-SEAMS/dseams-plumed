@@ -34,13 +34,12 @@ def cubic_diamond(reps):
     return pos, reps * a
 
 
-def main():
+def check(work):
     plumed, module = sys.argv[1], sys.argv[2]
     pos, box = cubic_diamond(4)
     ion_sites = {3, 200}
     oxygens = [p for i, p in enumerate(pos) if i not in ion_sites]
     ions = [pos[i] for i in sorted(ion_sites)]
-    work = pathlib.Path(tempfile.mkdtemp(prefix="dseams-ion-"))
     n = len(oxygens) + len(ions)
     with open(work / "frame.xyz", "w") as fh:
         for _ in range(2):
@@ -72,6 +71,11 @@ def main():
     assert ion_ice == 2 and ion_front == 0 and ion_liq == 0, "ion classes"
     assert nice >= 0.95 * no, "lattice label lost around the ions"
     print("ok")
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="dseams-ion-") as tmp:
+        check(pathlib.Path(tmp))
 
 
 if __name__ == "__main__":

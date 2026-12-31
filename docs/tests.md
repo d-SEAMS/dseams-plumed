@@ -38,7 +38,7 @@ pixi run python tests/driver_check.py \
   "$(pixi run which plumed)" "$PWD/build/libdseams_plumed.so"
 ```
 
-You can also validate against your own LAMMPS dump and a `walk_compare`
+Validate against your own LAMMPS dump and a `walk_compare`
 reference table from `seams-core` to check `nice`, `nmax`, `chillice`, and
 `chillmax` frame by frame:
 
@@ -57,7 +57,7 @@ lattice retains its cage assignment.
 
 ### Guests (`driver_guests`)
 
-`tests/guest_check.py` builds a periodic 5x5x5 simple-cubic lattice (125
+`tests/guest_check.py` builds a periodic `5x5x5` simple-cubic lattice (125
 sites) with `K=6`, `SIGNATURE=4:6`, and 64 guests at unit-cube centres, and
 checks `ncages = 125`, `noccupied = 64`, `nmultiple = 0`, and
 `nfreeguest = 0`.
@@ -69,7 +69,7 @@ orthorhombic cell and in three tilted cells. The tilts are whole lattice
 constants, so every cell repeats the same crystal. The script checks that
 each cell gives the same cage, `CHILL+`, six-ring, and topology-class
 counts, for example `nice = nmax = chillice = 512` and `sixrings = 1024`. A
-6x6x6 simple-cubic lattice with 64 guests goes through the same four cells
+`6x6x6` simple-cubic lattice with 64 guests goes through the same four cells
 and must give `ncages = 216`, `noccupied = 64`, `nmultiple = 0`, and
 `nfreeguest = 0`.
 
@@ -87,7 +87,7 @@ with `LIBRARY=ic.keys,ic2.keys`, and checks `nclasses = 1` and
 engine). `tests/feature_check.py` checks the two `extern "C"`
 functions the built `libdseams_plumed.so` exports, reporting whether the
 linked `seams-core` engine was built with its optional
-[chemfiles](https://chemfiles.org) (PDB/GRO/DCD) and
+[chemfiles](https://chemfiles.org) (Protein Data Bank (PDB), GROMACS coordinate (GRO), and CHARMM or Nanoscale Molecular Dynamics (NAMD) trajectory (DCD)) and
 [readcon-core](https://github.com/lode-org/readcon-core) (`.con`) readers:
 
 ```bash
@@ -95,15 +95,14 @@ pixi run python tests/feature_check.py \
   "$(pixi run which plumed)" "$PWD/build/libdseams_plumed.so"
 ```
 
-The script preloads the PLUMED kernel with `RTLD_GLOBAL` before loading the
-module, the same resolution `LOAD` gets inside a running `plumed driver`,
-then calls `dseams_plumed_has_chemfiles()` and `dseams_plumed_has_readcon()`
-through `ctypes`. With `--require-chemfiles`/`--require-readcon` the check
-fails (does not skip) when that reader is absent; CI's `build-test` job
-configures with `-Dseams-core:with_chemfiles=enabled
--Dseams-core:with_readcon=enabled` explicitly (a deliberate configuration,
-not relying on auto-detection), so it runs the script that way to make
-sure the assertion cannot pass silently.
+This script queries those chemfiles and readcon readers on the linked engine.
+It preloads the PLUMED kernel with `RTLD_GLOBAL` before loading the module
+(matching the resolution `LOAD` gets inside a running `plumed driver`), then
+calls `dseams_plumed_has_chemfiles()` and `dseams_plumed_has_readcon()`
+through `ctypes`. Passing `--require-chemfiles` or `--require-readcon` makes
+the check fail instead of skipping when a reader is absent. CI configures
+`build-test` with `-Dseams-core:with_chemfiles=enabled -Dseams-core:with_readcon=enabled`
+rather than auto-detection, so the script fails at once if a reader is missing.
 
 ### Missing and unreadable structure files (`reader_fail_pdb`, `reader_fail_gro`, `reader_fail_dcd`, `reader_fail_con`)
 
@@ -111,8 +110,8 @@ Registered only when this build uses the seams-core wrap and both readers
 are compiled in. `tests/reader_fail_check.py` runs `seams read` on a
 nonexistent file, an empty file, and a mode-000 file for one extension
 (`pdb`, `gro`, `dcd`, or `con`). Each run must exit 2, write nothing to
-stdout, and print a stderr line `cannot read <path>`. The tests do not
-read a file that contains atoms.
+stdout, and print a stderr line `cannot read <path>`. These checks exclusively
+target missing or unreadable inputs rather than valid trajectories.
 
 ```bash
 pixi run python tests/reader_fail_check.py \
@@ -122,9 +121,9 @@ pixi run python tests/reader_fail_check.py \
 ## Running `plumed driver` on your own xyz trajectory
 
 PLUMED's `--ixyz` reader accepts nine numbers on each frame's comment line
-for the three lattice vectors (`ax ay az bx by bz cx cy cz`), allowing
-per-frame NPT box changes without `--box`. Pair `--length-units A` with
-`UNITS LENGTH=A` and `LENGTH_SCALE=1.0` in `plumed.dat`:
+for the three lattice vectors (`ax ay az bx by bz cx cy cz`). This supports
+per-frame isothermal-isobaric (NPT) box changes without `--box`. Pair
+`--length-units A` with `UNITS LENGTH=A` and `LENGTH_SCALE=1.0` in `plumed.dat`:
 
 ```bash
 plumed driver --plumed plumed.dat --ixyz traj.xyz --length-units A

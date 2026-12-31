@@ -35,10 +35,9 @@ def cubic_diamond(reps):
     return pos, reps * a
 
 
-def main():
+def check(work):
     plumed, module, seams = sys.argv[1], sys.argv[2], sys.argv[3]
     pos, box = cubic_diamond(4)
-    work = pathlib.Path(tempfile.mkdtemp(prefix="dseams-lib-"))
     n = len(pos)
     with open(work / "frame.lammpstrj", "w") as fh:
         fh.write(f"ITEM: TIMESTEP\n0\nITEM: NUMBER OF ATOMS\n{n}\nITEM: BOX BOUNDS pp pp pp\n")
@@ -92,6 +91,11 @@ def main():
     assert nclasses == 1, "one class on a perfect lattice"
     assert nnamed == n, "every molecule named by its own library"
     print("ok")
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="dseams-lib-") as tmp:
+        check(pathlib.Path(tmp))
 
 
 if __name__ == "__main__":
