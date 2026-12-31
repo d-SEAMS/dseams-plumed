@@ -4,7 +4,7 @@
 
 * Testing
 
-** Driver tests (Meson)
+** Driver tests via meson
 
 #+attr_dseams: syntax full build and test run
 #+begin_src bash
@@ -27,8 +27,8 @@ checks; the engine's own suite stays in seams-core. With both optional
 readers compiled into the wrap that is five =plumed driver= checks,
 =feature_query=, and four =seams read= failure checks
 (=reader_fail_pdb=, =reader_fail_gro=, =reader_fail_dcd=,
-=reader_fail_con=). A build that disables both readers does not register
-the four failure checks, so it runs the other six. See the reader-facing
+=reader_fail_con=). A build disabling both readers omits the four failure
+checks and runs the other six. See the reader-facing
 [[https://plumed.dseams.info/tests/][Driver tests]] page for what each of
 =driver_nucleation=, =driver_ions=, =driver_guests=, =driver_tilted= and
 =driver_library= checks and how to run them against your own trajectory.
@@ -53,12 +53,12 @@ pixi run python tests/feature_check.py \
   "$(pixi run which plumed)" "$PWD/build/libdseams_plumed.so"
 #+end_src
 
-With =--require-chemfiles=/=--require-readcon= the script fails (does not
-skip) when that reader is absent. =ci.yml='s =build-test= job configures
+With =--require-chemfiles=/=--require-readcon=, the script fails rather than
+skipping when that reader is absent. =ci.yml='s =build-test= job configures
 with =-Dseams-core:with_chemfiles=enabled -Dseams-core:with_readcon=enabled=
 explicitly, a deliberate configuration rather than relying on
-auto-detection, and runs it that way so the assertion cannot pass
-silently:
+auto-detection, and runs it that way so the assertion fails when a reader
+is absent:
 
 #+attr_dseams: syntax the strict check ci.yml's build-test job runs
 #+begin_src bash
@@ -71,14 +71,13 @@ pixi run python tests/feature_check.py \
 
 Registered only when this build uses the seams-core wrap and both
 readers are compiled in (=seams_has_structure_readers= in the engine's
-=meson.build=, which is what CI's explicit
-=-Dseams-core:with_chemfiles=enabled -Dseams-core:with_readcon=enabled=
-produces). Each test runs =tests/reader_fail_check.py= with the wrap's
+=meson.build=, set by CI's explicit
+=-Dseams-core:with_chemfiles=enabled -Dseams-core:with_readcon=enabled=). Each test runs =tests/reader_fail_check.py= with the wrap's
 =seams= binary and one extension (=pdb=, =gro=, =dcd=, =con=). The script
-runs =seams read= on a path that does not exist, an empty file, and a
-file with mode 000. Each of those twelve runs must exit 2, write nothing
-to stdout, and print a stderr line =cannot read <path>=. The tests do
-not open a file that contains atoms, and they do not skip.
+runs =seams read= on a nonexistent path, an empty file, and a file with mode
+000. Each of those twelve runs must exit 2, write nothing to stdout, and print
+a stderr line =cannot read <path>=. These checks target only unreadable inputs
+and always run to completion without skipping.
 
 #+attr_dseams: syntax one format, the same check meson runs
 #+begin_src bash
@@ -108,7 +107,7 @@ python3 tests/feature_check.py \
 #+end_src
 
 The =seams-core= summary printed by =meson setup= reports
-"PDB/GRO/DCD readers (chemfiles)" and "=.con= reader (readcon-core)" as
+"Protein Data Bank (PDB), GROMACS coordinate (GRO), and CHARMM or Nanoscale Molecular Dynamics (NAMD) trajectory (DCD) readers (chemfiles)" and "=.con= reader (readcon-core)" as
 =NO= in that configuration, and =YES= in the default one; see REPORT.md for
 the paired compiler command-line evidence
 (=-DSEAMS_HAS_CHEMFILES=1=/=-DSEAMS_HAS_READCON=1= present or absent on the
@@ -116,7 +115,7 @@ the paired compiler command-line evidence
 
 ** The PLUMED-NEST archive
 
-Two CI jobs build and run the self-contained NEST archive, on two
+Two CI jobs build and run the self-contained PLUMED Nest repository (NEST) archive, on two
 toolchains:
 
 #+attr_dseams: syntax full build and test run, gcc toolchain
@@ -137,7 +136,7 @@ python3 tests/nest_zip_check.py plumed "$ARCHIVE"
 =nest-archive-libcxx= repeats the archive build and check against a PLUMED
 built from source with clang and libc++
 (=tests/build_plumed_libcxx.sh=), so the bundled source's portability
-across standard libraries is covered on every push, not only at release.
+across standard libraries is covered on every push as well as at release.
 
 =nest_zip_check.py= runs the PLUMED-NEST syntax check
 (=plumed driver --natoms 100000 --parse-only ...=), then the full example
@@ -153,8 +152,7 @@ pixi run -e version version-drift
 python -m cogapp -I ci/version --check @ci/version/files.txt
 #+end_src
 
-This checks every cogapp-marked copy in =ci/version/files.txt= (currently
-=pixi.toml=, =CITATION.cff=, =towncrier.toml= and =nest/nest.yml='s =url=)
+This checks every cogapp-marked copy in =ci/version/files.txt= (=pixi.toml=, =CITATION.cff=, =towncrier.toml= and =nest/nest.yml='s =url=)
 by regeneration-and-diff against =meson.build=. =nest/nest.yml='s =md5=
 and =CHANGELOG.md='s section are not cogapp copies (both depend on the
 *built* archive); see [[file:release.org][release.org]] for how those are

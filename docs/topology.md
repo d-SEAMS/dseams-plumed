@@ -24,9 +24,9 @@ seams fingerprint ref_ic.lammpstrj \
   --type 1 --graph knn --hops 2 --emit-library Ic > ic_h2.keys
 ```
 
-You can also emit compatible key libraries from the Python
-([PydSEAMSlib](https://github.com/d-SEAMS/PydSEAMSlib)) and Lua
-([yodaStruct](https://github.com/d-SEAMS/yodaStruct)) front ends.
+The Python ([PydSEAMSlib](https://github.com/d-SEAMS/PydSEAMSlib)) and Lua
+([yodaStruct](https://github.com/d-SEAMS/yodaStruct)) front ends also emit
+compatible key libraries.
 
 ## Match libraries in PLUMED
 
@@ -66,9 +66,9 @@ inner shells.
 | `nclasses` | Distinct local topology keys on the mutual graph at `HOPS` bonds. |
 | `nnamed` | Molecules whose local key matches at least one file in `LIBRARY` (`0` when `LIBRARY` is unset). |
 
-On a perfect 512-molecule cubic-diamond lattice matched against its own
-3-hop and 2-hop libraries, every site shares one topology class and every
-molecule is named:
+Matching a perfect 512-molecule cubic-diamond lattice against its own 3-hop
+and 2-hop libraries places every site in one topology class and names every
+molecule:
 
 ```text
 #! FIELDS time ice.nice ice.nclasses ice.nnamed
