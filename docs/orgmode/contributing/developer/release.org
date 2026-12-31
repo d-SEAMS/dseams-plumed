@@ -1,8 +1,8 @@
-#+TITLE: Release Process
+#+TITLE: Release process
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil
 #+STARTUP: content
 
-* Release Process
+* Release process
 
 dseams-plumed has one release version, written by hand in one place: the
 =version:= key of =project()= in the root =meson.build=, the same role
@@ -34,41 +34,36 @@ The tasks call =python -m cogapp=, because cocogitto also installs a =cog=
 script of its own, and the two must not collide on =PATH=. Git tags are
 =vX.Y.Z= (see =cog.toml= =tag_prefix=).
 
-There is no version-writing or drift-checking script anywhere in this
-repository, and neither =pre_bump_hook= below calls one: =cog.toml='s
+This repository contains no version-writing or drift-checking script, and neither =pre_bump_hook= calls one: =cog.toml='s
 hooks are exactly cogapp and towncrier, matching rgpot's own
 =pre_bump_hooks= for its =ci/version/files.txt=.
 
-=nest/nest.yml='s =md5= and =CHANGELOG.md='s section are not cogapp
-copies: both depend on the *built* archive (the archive does not exist
-until the release build runs), so a static regex-and-substitute pass
-cannot produce them. =nest/nest.yml='s =md5= is hand-updated by the
-maintainer as part of release prep (see
-[[*Preparing a release (maintainer)][below]]); =CHANGELOG.md= is
-towncrier's job, not cogapp's, and the second =pre_bump_hook= runs it.
+These =cog.toml= hooks exclude =nest/nest.yml='s =md5= and =CHANGELOG.md= from
+cogapp copies. Both depend on the built archive, outside the reach of a static
+regex pass. The maintainer updates =nest/nest.yml='s =md5= by hand during
+release prep (see [[*Preparing a release (maintainer)][below]]). Towncrier owns
+=CHANGELOG.md= and runs as the second =pre_bump_hook=.
 
-*Canonical changelog*: repository-root =CHANGELOG.md= (towncrier, from
-=changelog.d/=; see =changelog.d/README.md= for fragment naming). This
-mechanism predates this guide and is unchanged; =cog.toml= calls it rather
-than re-implementing changelog curation.
+*Canonical changelog*: that =CHANGELOG.md= file at the repository root is
+maintained by towncrier from =changelog.d/= (see =changelog.d/README.md= for
+fragment naming). This mechanism predates this guide and stays unchanged;
+=cog.toml= calls it rather than re-implementing changelog curation.
 
 ** This binding's registry
 
 dseams-plumed has no language package registry (no PyPI/crates.io/conda-forge
-distribution of its own): it is a PLUMED Colvar, loaded with =LOAD FILE=...=
+distribution of its own): it is a PLUMED Colvar, loaded with =LOAD FILE=<path>=
 or compiled on first use by =plumed mklib=. Its registry is a *GitHub
 Release* on
 [[https://github.com/d-SEAMS/dseams-plumed/releases][d-SEAMS/dseams-plumed]],
-carrying one asset: the self-contained PLUMED-NEST source archive
-(=dseams-plumed-vX.Y.Z-nest.zip=; =nest/README.md=, =scripts/build_nest_zip.py=).
-=.github/workflows/release.yml= builds and publishes it on every =v*= tag
-push. There is also a *PLUMED-NEST* catalogue entry
-([[https://www.plumed-nest.org/eggs/26/018/][plumID:26.018]]) that mirrors
-the published archive for discoverability; that submission is a manual web
-form on plumed-nest.org (see
-[[*Updating the PLUMED-NEST catalogue entry][below]]), not part of the
-automated path, and is unaffected by every step up to and including the
-GitHub Release.
+carrying one asset: the self-contained PLUMED Nest repository (NEST) source
+archive (=dseams-plumed-vX.Y.Z-nest.zip=; =nest/README.md=,
+=scripts/build_nest_zip.py=). =.github/workflows/release.yml= builds and
+publishes it on every =v*= tag push. For discoverability, a *PLUMED Nest*
+catalogue entry ([[https://www.plumed-nest.org/eggs/26/018/][plumID:26.018]])
+mirrors the published archive. Submitting that catalogue entry is a manual web
+form on plumed-nest.org (see [[*Updating the PLUMED-NEST catalogue entry][below]]),
+separate from the automated path up to and including the GitHub Release.
 
 Tooling:
 
@@ -109,7 +104,7 @@ printf '%s\n' "Short user-facing note." > changelog.d/+slug.added.md
 
 Preview with =towncrier build --draft= or =pixi run -e version towncrier-draft=.
 
-=.github/workflows/ci.yml='s =build-test= job checks out full history
+=.github/workflows/ci.yml='s =build-test= job fetches full history
 (=fetch-depth: 0=) and, on a pull request, runs:
 
 #+attr_dseams: syntax fails the job when the pull request adds no fragment
@@ -121,8 +116,8 @@ pixi run -e version towncrier check --compare-with origin/main
 =towncrier check= runs =git diff --name-only origin/main...= and fails when
 that diff is non-empty and contains no fragment under =changelog.d/=.
 When the same diff includes =CHANGELOG.md=, towncrier exits 0 and prints
-=Checks SKIPPED: news file changes detected.= A push to =main= does not
-run this step. The tag workflow's heading check below is the other half:
+=Checks SKIPPED: news file changes detected.= Direct pushes to =main= skip
+this step. The tag workflow's heading check forms the other half:
 the published tag still needs a =## [X.Y.Z]= entry, which
 =towncrier build= writes at =cog bump=.
 
@@ -135,7 +130,7 @@ Cocogitto 7 checks a positional range:
 cog check --ignore-merge-commits <base>..HEAD
 #+end_src
 
-There is no =cog check --from=; =--from-latest-tag= is a boolean and shares
+Cocogitto has no =cog check --from= flag; =--from-latest-tag= is a boolean and shares
 a group with that range. =cog.toml= sets =ignore_merge_commits = true=,
 which skips a commit with more than one parent (this repository's GitHub
 PR merge commits, visible in =git log --oneline=).
@@ -189,14 +184,14 @@ PR merge commits, visible in =git log --oneline=).
    pixi run setup && pixi run build && pixi run test   # "the package build"
    #+end_src
 
-   =cog bump --dry-run= does not run any hook and does not commit or tag;
-   it only reports the version cocogitto would produce.
+   =cog bump --dry-run= skips hooks, commits, and tags, reporting only the
+   version cocogitto would compute.
 
-6. Cut the release *locally* (needs push rights to =main=; does not publish
-   by itself: the tag push triggers =release.yml=). Run =cog bump= with the
+6. Cut the release *locally* (needs push rights to =main=; publishing happens
+   when the tag push triggers =release.yml=). Run =cog bump= with the
    version's pixi environment bin directory and cocogitto's own install
    both on =PATH=, cocogitto's first (see
-   [[*Why is =cog= not a pixi dependency?][FAQ]]), and the exact version
+   [[*Why omit =cog= from pixi dependencies?][FAQ]]), and the exact version
    just committed into =meson.build=. =cog bump= runs =cog.toml='s
    =pre_bump_hooks= in order:
 
@@ -229,10 +224,10 @@ PR merge commits, visible in =git log --oneline=).
    - =prefix-dev/setup-pixi= with the =version= environment
    - re-run the repository's documented regeneration and fail on any
      tracked diff. That regeneration is cogapp over every file in
-     =ci/version/files.txt=. The developer guide is Org source and has no
+     =ci/version/files.txt=. The developer guide is Org source with no
      Org-to-Markdown export (see
      [[file:testing.org::*Documentation build][Testing]]), so this step
-     does not run one:
+     skips any export pass:
 
      #+attr_dseams: syntax rewrites version copies, then fails if the tree changed
      #+begin_src bash
@@ -261,10 +256,10 @@ PR merge commits, visible in =git log --oneline=).
 
      =scripts/build_nest_zip.py= exits before writing the archive when
      =nest/dseams_plumed.cpp= differs from the source it regenerates.
-   - =gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes=,
-     =gh release upload= of the archive, =gh release download --pattern=
-     the archive basename into =.draft-check=, and =cmp= of that download
-     against the built archive
+   - create the draft release via =gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes=,
+     upload the archive with =gh release upload=, download it into
+     =.draft-check= via =gh release download --pattern=, and verify byte
+     equality with =cmp= against the built archive
    - =gh release edit "$GITHUB_REF_NAME" --draft=false=
    - =url="$(sed -n 's/^url: //p' nest/nest.yml)"=, =curl -fsSL -o published.zip "$url"=,
      and =cmp published.zip= against the built archive

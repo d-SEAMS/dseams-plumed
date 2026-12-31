@@ -2,14 +2,14 @@
 
 `SIGNATURE` enumerates closed polyhedra on the union `K`-nearest-neighbour
 graph by their ring-size face census. Adding `GUESTS` assigns guest
-molecules (such as methane, THF, or ions) to those cages so you can track
-filled-cage counts and multiple occupancy directly inside PLUMED.
+molecules (such as methane, tetrahydrofuran (THF), or ions) to those cages to
+track filled-cage counts and multiple occupancy directly inside PLUMED.
 
 ## Cage signatures
 
-Pass either a custom ring-size census of the form `size:count,...` (for
-example `4:6` for a cube or `4:6,6:8` for a truncated octahedron) or one of
-the built-in named tables. Named tables are matched case-insensitively.
+Pass a built-in named table or a custom ring-size census of the form
+`size:count,...` (for example `4:6` for a cube or `4:6,6:8` for a truncated
+octahedron). Named tables are matched case-insensitively.
 
 | Name | Ring-size census | Polyhedron / role |
 | --- | --- | --- |
@@ -82,9 +82,9 @@ PRINT ...
 
 ## Simple-cubic cage example
 
-On a periodic 5x5x5 simple-cubic lattice (125 host atoms, spacing 3.0 Å)
-with 64 guests placed at unit-cube centres, every unit cube is a closed
-`4:6` polyhedron:
+Build a periodic `5x5x5` simple-cubic lattice (125 host atoms, spacing 3.0 A)
+with 64 guests at unit-cube centres; every unit cube forms a closed `4:6`
+polyhedron:
 
 ```text
 UNITS LENGTH=A
@@ -109,7 +109,7 @@ PRINT ...
 ...
 ```
 
-Running this deck on the 5x5x5 lattice yields:
+Running this deck on the `5x5x5` lattice yields:
 
 ```text
 #! FIELDS time cube.ncages cube.noccupied cube.nmultiple cube.nfreeguest
