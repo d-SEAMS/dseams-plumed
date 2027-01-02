@@ -37401,6 +37401,11 @@ void ylmBatch(int orderL, const double *dx, const double *dy, const double *dz,
 #include "core/ActionRegister.h"
 #include "tools/Pbc.h"
 
+#ifdef SEAMS_HAS_RGSAFEMATH
+#include <rgsafemath.h>
+#else
+#include <cmath>
+#endif
 
 #include <algorithm>
 #include <fstream>
@@ -37521,6 +37526,47 @@ void addCount(Keywords &keys, const char *name, const char *descr) {
   keys.addOutputComponent(name, "default", descr);
 #endif
 }
+
+// Euclidean distance in 3D: certified Blue norm when linked with rgsafemath
+// via seams-core, or a standalone scaled norm in the PLUMED-NEST amalgamation.
+double distance3(const Vector &d) {
+#ifdef SEAMS_HAS_RGSAFEMATH
+  const double dv[3] = {d[0], d[1], d[2]};
+  return rgsafemath_blue_norm2(dv, 3);
+#else
+  const double ax = std::fabs(d[0]);
+  const double ay = std::fabs(d[1]);
+  const double az = std::fabs(d[2]);
+  const double scale = std::max(ax, std::max(ay, az));
+  if (scale == 0.0) {
+    return 0.0;
+  }
+  const double sx = ax / scale;
+  const double sy = ay / scale;
+  const double sz = az / scale;
+  return scale * std::sqrt(sx * sx + sy * sy + sz * sz);
+#endif
+}
+
+// Order-independent coordinate sum for cage centroids: exact superaccumulator
+// via rgsafemath when available, Neumaier compensated sum in the NEST build.
+struct ReproCoordSum {
+#ifdef SEAMS_HAS_RGSAFEMATH
+  rgsafemath_repro_acc_t acc;
+  ReproCoordSum() : acc(rgsafemath_repro_acc_init()) {}
+  void add(double x) { rgsafemath_repro_acc_add_slice(&acc, &x, 1); }
+  double value() { return rgsafemath_repro_acc_finalize(&acc); }
+#else
+  double sum = 0.0;
+  double comp = 0.0;
+  void add(double x) {
+    const double t = sum + x;
+    comp += (std::fabs(sum) >= std::fabs(x)) ? ((sum - t) + x) : ((x - t) + sum);
+    sum = t;
+  }
+  double value() const { return sum + comp; }
+#endif
+};
 } // namespace
 
 void DseamsCages::registerKeywords(Keywords &keys) {
@@ -37868,14 +37914,14 @@ void DseamsCages::calculate() {
   int ionIce = 0;
   int ionFront = 0;
   int ionLiq = 0;
-  const double shell2 = ionCutoff_ * ionCutoff_ / (lengthScale_ * lengthScale_);
+  const double shellRadius = ionCutoff_ / lengthScale_;
   for (int a = 0; a < nIon_; a++) {
     const Vector ionPos = getPosition(nop + a);
     int inShell = 0;
     int labelled = 0;
     for (int i = 0; i < nop; i++) {
       const Vector d = pbcDistance(getPosition(i), ionPos);
-      if (d.modulo2() <= shell2) {
+      if (distance3(d) <= shellRadius) {
         ++inShell;
         labelled += ice[static_cast<std::size_t>(i)] ? 1 : 0;
       }
@@ -37934,22 +37980,29 @@ void DseamsCages::calculate() {
           error("SIGNATURE cage has no vertices");
         }
         const Vector first = getPosition(c.vertices.front());
-        Vector acc(0.0, 0.0, 0.0);
+        ReproCoordSum ax;
+        ReproCoordSum ay;
+        ReproCoordSum az;
         for (const int v : c.vertices) {
-          acc += pbcDistance(first, getPosition(v));
+          const Vector d = pbcDistance(first, getPosition(v));
+          ax.add(d[0]);
+          ay.add(d[1]);
+          az.add(d[2]);
         }
-        centres.push_back(first + acc / static_cast<double>(c.vertices.size()));
+        const double invN = 1.0 / static_cast<double>(c.vertices.size());
+        centres.push_back(
+            first + Vector(ax.value() * invN, ay.value() * invN, az.value() * invN));
       }
-      const double r2 = guestRadius_ * guestRadius_ / (lengthScale_ * lengthScale_);
+      const double guestCutoff = guestRadius_ / lengthScale_;
       std::vector<int> perCage(found.size(), 0);
       for (int g = 0; g < nGuest_; g++) {
         const Vector guest = getPosition(nop + nIon_ + g);
         int best = -1;
-        double bestSq = r2;
+        double bestDist = guestCutoff;
         for (std::size_t c = 0; c < centres.size(); c++) {
-          const double d2 = pbcDistance(centres[c], guest).modulo2();
-          if (d2 <= bestSq) {
-            bestSq = d2;
+          const double dist = distance3(pbcDistance(centres[c], guest));
+          if (dist <= bestDist) {
+            bestDist = dist;
             best = static_cast<int>(c);
           }
         }
