@@ -10,6 +10,13 @@ by [towncrier](https://towncrier.readthedocs.io/).
 
 <!-- towncrier release notes start -->
 
+## [0.6.1] - 2027-01-02
+
+### Changed
+
+- The Meson wrap builds seams-core `v2.21.1`. Beside a simulation that keeps every CPU busy, its neighbour lists no longer wait for threads without a CPU.
+
+
 ## [0.6.0] - 2027-01-01
 
 ### Changed
