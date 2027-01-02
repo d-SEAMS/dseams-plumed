@@ -29,4 +29,4 @@ instructions: >
   ICE, BRINE, and HYDRATE reference outputs. ATOMS is one oxygen per
   water, IONS one atom per ion, and GUESTS one atom per guest. The
   methods paper is 10.1021/acs.jcim.0c00031.
-md5: b283a231ff76b6ded737f0a5cb379f5f
+md5: c7a7ddbd4851c3321e5b63948b3c91d3
