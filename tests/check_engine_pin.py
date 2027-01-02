@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The wrap revision is the seams-core release tag.
 
-SEAMS_CORE_TAG overrides the expected tag (default v2.21.0). A commit
+SEAMS_CORE_TAG overrides the expected tag (default v2.21.1). A commit
 hash is not the pin this release ships.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def main() -> int:
-    tag = os.environ.get("SEAMS_CORE_TAG", "v2.21.0")
+    tag = os.environ.get("SEAMS_CORE_TAG", "v2.21.1")
     root = Path(__file__).resolve().parents[1]
     lines = (root / "subprojects" / "seams-core.wrap").read_text().splitlines()
     revision = []

@@ -23,8 +23,8 @@ channels = ["conda-forge"]
 platforms = ["linux-64", "osx-64", "osx-arm64"]
 authors = ["Rohit Goswami <rgoswami@ieee.org>"]
 
-# seams-core is not a conda package here. The pin is the meson wrap tag
-# v2.20.0 in subprojects/seams-core.wrap. check-engine-pin reads that line.
+# seams-core is not a conda package here. The pin is the tag that
+# subprojects/seams-core.wrap names. check-engine-pin reads that line.
 
 [dependencies]
 plumed = ">=2.9"
